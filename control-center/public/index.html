@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Control Center Pro</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">MC</div>
+        <div>
+          <div class="brand-title">Mobile Control</div>
+          <div class="brand-sub">Pro Studio v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="devices">
+          <span class="nav-icon">&#128241;</span>
+          <span>Devices &amp; Screen</span>
+          <span class="badge" id="nav-device-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="videos">
+          <span class="nav-icon">&#127916;</span>
+          <span>Video Uploader</span>
+          <span class="badge" id="nav-video-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="templates">
+          <span class="nav-icon">&#128221;</span>
+          <span>Caption Presets</span>
+        </button>
+        <button class="nav-item" data-tab="profiles">
+          <span class="nav-icon">&#127760;</span>
+          <span>PC Profiles</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <span class="nav-icon">&#128248;</span>
+          <span>Shots &amp; Logs</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">&#9881;</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span class="dot dot-green" id="server-dot"></span>
+          <span id="server-status-text">Engine Online</span>
+        </div>
+        <div class="footer-hint" id="update-status-hint">ADB + scrcpy Multi-Device</div>
+        <button class="btn btn-xs btn-secondary" id="btn-check-update" style="margin-top:8px; width:100%;">
+          &#8635; Check GitHub Updates
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Devices &amp; Screen Manager</h1>
+          <div class="live-pills">
+            <span class="pill pill-blue" id="pill-online">0 Online</span>
+            <span class="pill pill-green" id="pill-mirroring">0 Mirroring</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-auto-discover" title="Scan Wi-Fi for Wireless Debugging devices">
+            &#128225; Auto-Discover Wi-Fi
+          </button>
+          <button class="btn btn-secondary" id="btn-add-wireless">
+            + Pair / Connect Wi-Fi
+          </button>
+          <button class="btn btn-primary" id="btn-launch-all">
+            &#9654; Launch All
+          </button>
+          <button class="btn btn-warning" id="btn-relaunch-all">
+            &#8635; Relaunch All
+          </button>
+          <button class="btn btn-danger-outline" id="btn-stop-all">
+            &#9632; Stop All
+          </button>
+          <button class="btn btn-icon" id="btn-refresh-all" title="Refresh">&#8635;</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DEVICES -->
+      <section class="tab-panel active" id="tab-devices">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Connected Mobiles</div>
+            <div class="kpi-value" id="kpi-online">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Screen Mirrors</div>
+            <div class="kpi-value text-green" id="kpi-mirrors">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Videos in Queue</div>
+            <div class="kpi-value text-blue" id="kpi-queue">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Videos Uploaded</div>
+            <div class="kpi-value text-purple" id="kpi-uploaded">0</div>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar -->
+        <div class="bulk-bar hidden" id="bulk-bar">
+          <div class="bulk-info">
+            <strong id="bulk-count">0</strong> device(s) selected
+          </div>
+          <div class="bulk-actions">
+            <button class="btn btn-sm btn-primary" onclick="bulkDeviceAction('launch')">&#9654; Launch</button>
+            <button class="btn btn-sm btn-warning" onclick="bulkDeviceAction('relaunch')">&#8635; Relaunch</button>
+            <button class="btn btn-sm btn-danger-outline" onclick="bulkDeviceAction('stop')">&#9632; Stop</button>
+            <button class="btn btn-sm btn-secondary" onclick="bulkRemote('wake')">Wake</button>
+            <button class="btn btn-sm btn-secondary" onclick="bulkOpenApp('facebook')">Open Facebook</button>
+            <button class="btn btn-sm btn-secondary" onclick="bulkOpenApp('meta_business')">Open Biz Suite</button>
+            <button class="btn btn-sm btn-secondary" onclick="bulkOpenApp('tiktok')">Open TikTok</button>
+            <button class="btn btn-sm btn-ghost" onclick="clearDeviceSelection()">Clear</button>
+          </div>
+        </div>
+
+        <!-- Discovered Wi-Fi Devices Banner -->
+        <div class="mdns-banner hidden" id="mdns-banner"></div>
+
+        <!-- Device Cards -->
+        <div class="device-grid" id="device-grid">
+          <div class="empty-state">Scanning for connected USB and Wi-Fi devices...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VIDEO UPLOADER -->
+      <section class="tab-panel" id="tab-videos">
+        <div class="upload-dropzone" id="upload-dropzone">
+          <input type="file" id="video-file-input" accept="video/*" multiple hidden />
+          <div class="dropzone-icon">&#128228;</div>
+          <div class="dropzone-title">Drag &amp; Drop Videos Here or Click to Browse</div>
+          <div class="dropzone-sub">Supports MP4, MOV, MKV, WebM — Manage title, caption, hashtags &amp; push to multiple mobiles in 1 click</div>
+          <div class="upload-progress hidden" id="upload-progress">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-text" id="progress-text">Uploading...</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-tabs" id="video-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="draft">Draft</button>
+            <button class="filter-btn" data-filter="sent">Sent to Phone</button>
+            <button class="filter-btn" data-filter="uploaded">Uploaded</button>
+          </div>
+          <input type="text" class="search-input" id="video-search" placeholder="Search title, page, or hashtags..." />
+        </div>
+
+        <div class="video-list" id="video-list">
+          <div class="empty-state">No videos yet. Drop your first video above to start managing uploads.</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CAPTION PRESETS -->
+      <section class="tab-panel" id="tab-templates">
+        <div class="card form-card">
+          <h3>Create New Caption &amp; Hashtag Preset</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label>Preset Name</label>
+              <input type="text" id="tpl-name" placeholder="e.g. Funny Reels Page" />
+            </div>
+            <div class="field">
+              <label>Platform</label>
+              <select id="tpl-platform">
+                <option>Facebook Reels</option>
+                <option>Facebook Video</option>
+                <option>TikTok</option>
+                <option>YouTube Shorts</option>
+                <option>Instagram Reels</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Default Caption</label>
+            <textarea id="tpl-caption" rows="2" placeholder="Write reusable caption text..."></textarea>
+          </div>
+          <div class="field">
+            <label>Hashtags</label>
+            <input type="text" id="tpl-hashtags" placeholder="#reels #viral #trending #fyp" />
+          </div>
+          <button class="btn btn-primary" id="btn-save-template">+ Save Preset</button>
+        </div>
+
+        <div class="template-grid" id="template-grid"></div>
+      </section>
+
+      <!-- TAB 4: PC PROFILES -->
+      <section class="tab-panel" id="tab-profiles">
+        <div class="section-header">
+          <div>
+            <h3>Isolated PC Browser Profiles</h3>
+            <p class="muted">Each profile runs in its own isolated Chrome session — separate logins &amp; cookies for managing multiple pages or accounts on PC.</p>
+          </div>
+          <div class="row-gap">
+            <button class="btn btn-primary" id="btn-open-all-profiles">&#9654; Launch All Profiles</button>
+            <button class="btn btn-secondary" id="btn-add-profile-modal">+ New Profile</button>
+          </div>
+        </div>
+        <div class="profile-grid" id="profile-grid"></div>
+      </section>
+
+      <!-- TAB 5: SCREENSHOTS & LOGS -->
+      <section class="tab-panel" id="tab-logs">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Captured Phone Screenshots</h3>
+              <button class="btn btn-sm btn-secondary" onclick="loadScreenshots()">Refresh</button>
+            </div>
+            <div class="screenshot-grid" id="screenshot-grid">
+              <div class="empty-state">No screenshots captured yet.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Live Activity &amp; ADB Logs</h3>
+              <button class="btn btn-sm btn-secondary" onclick="loadLogs()">Refresh</button>
+            </div>
+            <div class="log-console" id="log-console"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="card form-card" style="max-width: 720px;">
+          <h3>Screen Mirror (scrcpy) &amp; Transfer Settings</h3>
+          <div class="form-row-3">
+            <div class="field">
+              <label>Max Resolution (px)</label>
+              <select id="set-maxSize">
+                <option value="0">Native (Original)</option>
+                <option value="720">720p (Fastest)</option>
+                <option value="1080">1080p (Recommended)</option>
+                <option value="1440">1440p (High)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Video Bitrate</label>
+              <select id="set-bitrate">
+                <option value="4M">4 Mbps (Low Wi-Fi)</option>
+                <option value="8M">8 Mbps (Balanced)</option>
+                <option value="12M">12 Mbps (Sharp)</option>
+                <option value="20M">20 Mbps (Ultra)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Max FPS</label>
+              <select id="set-maxFps">
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS (Smooth)</option>
+                <option value="90">90 FPS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Phone Video Transfer Folder</label>
+            <input type="text" id="set-remoteFolder" placeholder="/sdcard/Download/MobileController" />
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <input type="checkbox" id="set-stayAwake" />
+              <span>Keep Phone Awake while Mirroring</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="set-turnScreenOff" />
+              <span>Turn Phone Screen Off on Launch</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="set-alwaysOnTop" />
+              <span>Always Keep Mirror Window on Top</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="set-noAudio" />
+              <span>Disable Audio Forwarding</span>
+            </label>
+          </div>
+
+          <div style="margin-top: 18px;">
+            <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Pair / Connect Wireless Device -->
+  <div class="modal-backdrop hidden" id="modal-wireless">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Pair or Connect Wireless Mobile</h3>
+        <button class="btn-close" onclick="closeModal('modal-wireless')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>Option 1: Direct Connect (Already Paired / TCP 5555)</h4>
+          <div class="row-gap">
+            <input type="text" id="input-connect-ep" placeholder="e.g. 192.168.0.135:35451" />
+            <button class="btn btn-primary" id="btn-do-connect">Connect</button>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="modal-section">
+          <h4>Option 2: First-Time Pairing (Android 11+ Wireless Debugging)</h4>
+          <p class="muted small">On phone: Settings &gt; Developer options &gt; Wireless debugging &gt; Pair device with pairing code.</p>
+          <div class="form-row-2">
+            <div class="field">
+              <label>Pairing IP:Port</label>
+              <input type="text" id="input-pair-ep" placeholder="192.168.0.135:41234" />
+            </div>
+            <div class="field">
+              <label>6-Digit Pairing Code</label>
+              <input type="text" id="input-pair-code" placeholder="123456" />
+            </div>
+          </div>
+          <button class="btn btn-success" id="btn-do-pair">Pair Device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Push Video to Phone(s) -->
+  <div class="modal-backdrop hidden" id="modal-send-video">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Push Video to Mobile(s)</h3>
+        <button class="btn-close" onclick="closeModal('modal-send-video')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="send-video-summary" id="send-video-summary"></div>
+        <div class="field">
+          <label>Select Target Mobile(s)</label>
+          <div class="checkbox-list" id="send-device-list"></div>
+        </div>
+        <div class="field">
+          <label>Auto-Open App on Phone After Transfer</label>
+          <select id="send-open-app">
+            <option value="facebook">Open Facebook App</option>
+            <option value="meta_business">Open Meta Business Suite</option>
+            <option value="tiktok">Open TikTok</option>
+            <option value="facebook_lite">Open Facebook Lite</option>
+            <option value="gallery">Open Video Gallery</option>
+            <option value="none">Do Not Open Any App</option>
+          </select>
+        </div>
+        <p class="muted small">Caption &amp; hashtags will be copied to your clipboard automatically — just press <strong>Ctrl + V</strong> inside your phone screen!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-send-video')">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-send">&#128640; Send to Selected Phone(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add PC Profile -->
+  <div class="modal-backdrop hidden" id="modal-add-profile">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add New PC Browser Profile</h3>
+        <button class="btn-close" onclick="closeModal('modal-add-profile')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Profile Name</label>
+          <input type="text" id="new-profile-name" placeholder="e.g. TikTok Studio 1 or Business Suite" />
+        </div>
+        <div class="field">
+          <label>Start URL</label>
+          <input type="text" id="new-profile-url" value="https://business.facebook.com" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-add-profile')">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-add-profile">Create Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

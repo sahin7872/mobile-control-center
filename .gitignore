@@ -1,0 +1,13 @@
+# Private user data, sessions, cookies & local media (NEVER upload to GitHub)
+Facebook_Clones/Profiles/
+control-center/data/
+control-center/uploads/
+control-center/screenshots/
+last_ip.txt
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
