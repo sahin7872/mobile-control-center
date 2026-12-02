@@ -12,34 +12,38 @@ if errorlevel 1 (
 git remote get-url origin >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] GitHub remote "origin" is not connected yet.
-    echo Run: git remote add origin https://github.com/USERNAME/REPO.git
     pause
     exit /b 1
 )
 
 echo Checking changed files...
-git status -s
-echo.
+set "HAS_CHANGES="
+for /f "delims=" %%i in ('git status -s') do set "HAS_CHANGES=1"
 
-set /p MSG="Enter update note (or press Enter for auto message): "
-if "%MSG%"=="" set "MSG=Update Mobile Control Center (%DATE% %TIME:~0,5%)"
-
-git add -A
-git commit -m "%MSG%"
-if errorlevel 1 (
+if defined HAS_CHANGES (
+    git status -s
     echo.
-    echo No new changes to commit, checking push status...
+    set /p MSG="Enter update note (or press Enter for auto message): "
+    if "%MSG%"=="" set "MSG=Update Mobile Control Center (%DATE% %TIME:~0,5%)"
+    git add -A
+    git commit -m "%MSG%"
+) else (
+    echo All files are already committed. Ready to push to GitHub!
 )
 
-echo Pushing update to GitHub...
+echo.
+echo Pushing to GitHub (sahin7872/mobile-control-center)...
+echo If a GitHub Sign-In window appears, click "Sign in with your browser" (1 time only).
+echo.
 git push -u origin main
 if errorlevel 1 (
     echo.
-    echo [ERROR] Push failed. Check internet connection or GitHub login.
+    echo [ERROR] Push failed. Please sign in with your sahin7872 GitHub account and try again.
     pause
     exit /b 1
 )
 
 echo.
-echo [OK] Update published to GitHub! Other PCs will get it automatically.
+echo [OK] Successfully uploaded to https://github.com/sahin7872/mobile-control-center !
+echo Other PCs will now receive updates automatically.
 pause
