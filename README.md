@@ -12,7 +12,7 @@ A professional Windows desktop dashboard for controlling multiple Android phones
 ## Quick Setup on Any New Windows PC
 1. Clone this repository:
    ```bat
-   git clone <YOUR_GITHUB_REPO_URL>
+   git clone https://github.com/sahin7872/mobile-control-center.git
    cd mobile-control-center
    ```
 2. Double-click **`Install_On_New_PC.bat`** (auto-installs Node.js & scrcpy via `winget` if missing).
